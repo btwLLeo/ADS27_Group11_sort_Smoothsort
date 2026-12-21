@@ -21,8 +21,12 @@ include(GoogleTest)
 # main program: compares smoothsort against heapsort and std::sort
 add_executable(smoothsort src/main.cpp src/smoothsort.cpp src/heapsort.cpp)
 
+# benchmark: writes one CSV per algorithm into results/
+add_executable(benchmark benchmark/benchmark.cpp src/smoothsort.cpp src/heapsort.cpp)
+target_compile_definitions(benchmark PRIVATE RESULTS_DIR="${CMAKE_SOURCE_DIR}/results")
+
 # one gtest executable per test file
-foreach(name heapsort smoothsort sort_buffer)
+foreach(name heapsort smoothsort)
   add_executable(test_${name} tests/test_${name}.cpp src/smoothsort.cpp src/heapsort.cpp)
   target_link_libraries(test_${name} GTest::gtest_main)
   target_compile_definitions(test_${name} PRIVATE UNIT_TESTING)

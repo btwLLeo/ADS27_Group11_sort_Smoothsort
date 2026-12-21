@@ -6,7 +6,7 @@
 using heritage::SortMetrics;
 
 // swaps the elements at positions i and j, counting the swap
-static void swap(int *array, int i, int j, SortMetrics &m) {
+static void swap(int *array, size_t i, size_t j, SortMetrics &m) {
     m.element_swaps++;
     int t = array[i];
     array[i] = array[j];
