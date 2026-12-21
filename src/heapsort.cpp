@@ -1,75 +1,62 @@
 #include <iostream>
+#include "heapsort.hpp"
 
-void swap(int *array, int i, int j) {
+using heritage::SortMetrics;
+
+// swaps the elements at positions i and j, counting the swap
+static void swap(int *array, int i, int j, SortMetrics &m) {
+    m.element_swaps++;
     int t = array[i];
     array[i] = array[j];
     array[j] = t;
 }
 
+// returns a > b, counting the comparison
+static bool greaterThan(int a, int b, SortMetrics &m) {
+    m.comparisons++;
+    return a > b;
+}
+
 // make sure element i follows the max-heap rule
-void heapify(int *array, int size, int i) {
+void heapify(int *array, int size, int i, SortMetrics &m) {
     int largest = i;
     int left = 2 * i + 1;
     int right = 2 * i + 2;
 
-    if (left < size && array[left] > array[largest])
+    if (left < size && greaterThan(array[left], array[largest], m))
         largest = left;
 
-    if (right < size && array[right] > array[largest])
+    if (right < size && greaterThan(array[right], array[largest], m))
         largest = right;
 
     if (largest != i) {
-        swap(array, i, largest);
-        heapify(array, size, largest);
+        swap(array, i, largest, m);
+        heapify(array, size, largest, m);
     }
 }
 
 // build the maxheap
-void buildHeap(int *array, int size) {
+void buildHeap(int *array, int size, SortMetrics &m) {
     for (int i = size / 2 - 1; i >= 0; --i) {
-        heapify(array, size, i);
+        heapify(array, size, i, m);
     }
 }
 
-void heapsort(int *array, int size) {
+// build a max-heap, then repeatedly move the root (max) to the end and heapify the remaining part
+// adds the comparisons, swaps and time of this run to m
+void heapsort(int *array, int size, SortMetrics &m) {
+    heritage::ScopedTimer timer(m.elapsed_us);
     if (!array) return ;
-    buildHeap(array, size);
+    buildHeap(array, size, m);
 
     for (int i = size - 1; i > 0; --i) {
-        swap(array, 0, i);
-        heapify(array, i, 0);
+        swap(array, 0, i, m);
+        heapify(array, i, 0, m);
     }
 }
 
-void print(int *array, int size) {
-    for (int i = 0; i < size; ++i)
-        std::cout << array[i] << " ";
-
-    std::cout << "\n";
+// same as above, for when the metrics are not needed
+void heapsort(int *array, int size) {
+    SortMetrics unused;
+    heapsort(array, size, unused);
 }
-
-#ifndef UNIT_TESTING
-int main() {
-    int n = 0;
-
-    std::cout << "Insert the length: ";
-    std::cin >> n;
-
-    if (n < 0) {
-        std::cout << "Invalid array size.\n";
-        return 1;
-    }
-
-    int *a = new int[n];
-    for (int i = 0; i < n; ++i) {
-        std::cout << "Insert element {" << i << "}: "; std::cin >> a[i];
-    }
-
-    print(a, n);
-    heapsort(a, n);
-    print(a, n);
-
-    delete[] a;
-    return 0;
-}
-#endif

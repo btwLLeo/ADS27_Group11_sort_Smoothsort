@@ -16,19 +16,15 @@ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 enable_testing()
-
-add_executable(
-  test_heapsort
-  tests/test_heapsort.cpp
-  src/heapsort.cpp
-)
-target_link_libraries(
-  test_heapsort
-  GTest::gtest_main
-)
-
-target_compile_definitions(test_heapsort PRIVATE UNIT_TESTING)
-
-
 include(GoogleTest)
-gtest_discover_tests(test_heapsort)
+
+# main program: compares smoothsort against heapsort and std::sort
+add_executable(smoothsort src/main.cpp src/smoothsort.cpp src/heapsort.cpp)
+
+# one gtest executable per test file
+foreach(name heapsort smoothsort sort_buffer)
+  add_executable(test_${name} tests/test_${name}.cpp src/smoothsort.cpp src/heapsort.cpp)
+  target_link_libraries(test_${name} GTest::gtest_main)
+  target_compile_definitions(test_${name} PRIVATE UNIT_TESTING)
+  gtest_discover_tests(test_${name})
+endforeach()
