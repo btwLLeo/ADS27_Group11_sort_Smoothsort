@@ -16,7 +16,7 @@ Heapsort was published by J. W. J. Williams in 1964. In the same year R. W. Floy
 
 Dijkstra's motivation for devising smoothsort is a limit he recognized in heapsort. He found heapsort efficient, although unable to exploit sorting condition of the sequence given, leading to the same execution time both when the sequence is completely unsorted and when it is nearly done. The two algorithms share in fact the same $O(N\log(N))$ in the worst case scenario, however smoothsort is capable of taking advantage of a nearly sorted sequence and the author claims that the best case scenario is just $O(N)$ (compared to heapsort's $O(N\log(N))$).
 
-The key difference between the two implementations is the modality of pruning a max heap tree (containing the sequence elements). While heapsort trims the tree leaf by leaf, smoothsort prunes the tree at the root, potentially causing more unbalanced subtrees (taken care by multiple functions) but overall transitioning smoothly between worst and best case scenario's orders. Hence the origin of its name.
+The key difference between the two implementations is the modality of pruning a max heap tree (containing the sequence elements). While heapsort trims the tree leaf by leaf (swapping the root to the bottom and repairing the tree from the top), smoothsort prunes the tree at the root, potentially causing more unbalanced subtrees (taken care by multiple functions) but overall transitioning smoothly between worst and best case scenario's orders. Hence the origin of its name.
 
 ## Reconstruction
 The general idea of smoothsort is to sort in place by managing a forest of ordered binary trees inside the starting array, without the need of pointers or extra memory.\
