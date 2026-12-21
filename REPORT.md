@@ -5,7 +5,7 @@
 Smoothsort was devised in 1981 by the Dutch computer scientist Edsger W. Dijkstra. At the time he was a Burroughs Research Fellow, a post he held from 1973 to 1984, and he worked from his home in Nuenen. At the end of his paper there is an Acknowledgment section where he thanks C. S. Scholten and all the members of his Tuesday Afternoon Club, a discussion group founded in 1973, for discussing the algorithm, its coding and its presentation. He also thanks D. E. Knuth and W. M. Turski for comments on an earlier version, and the participants of the 1981 Marktoberdorf Summer School, on whom the presentation was tried out. Dijkstra says that developing and writing it up took him three weeks, and he considers himself satisfied with the final result.
 
 ### The primary source
-The primary source is: E. W. Dijkstra, "Smoothsort, an alternative for sorting in situ", Science of Computer Programming 1, 1982, pp. 223–233, communicated by M. Rem and received in October 1981. It circulated earlier as manuscript EWD796a, the way Dijkstra used to name private papers (it is the acronym of his name).
+The primary source is: E. W. Dijkstra, "Smoothsort, an alternative for sorting in situ", Science of Computer Programming 1, 1982, pp. 223–233, communicated by M. Rem and received in October 1981. It circulated earlier as manuscript EWD796a, the way Dijkstra used to name private papers (EWD stands for his initials).
 
 The paper has four sections: introduction, General outline of smoothsort, The presentation of smoothsort, and In retrospect. The algorithm is given in guarded-command notation, and several results are left to the reader as exercises. The final code deliberately avoids implementation-dependent optimizations.
 
@@ -224,7 +224,7 @@ Resulting data from the benchmark script (execution time has been converted from
 | reversed | 1,000 | 0.07 | 0.04 | 25.6 k | 16.0 k | 10.7 k | 8.3 k |
 | reversed | 1,024,000 | 77.74 | 96.43 | 47.13 M | 36.93 M | 19.52 M | 18.81 M |
 
-![alt text](results/plots.png)
+![](results/plots.png)
 *Figure: Graphs comparing Smoothsort and Heapsort (referencing the results above), grouped by input type and property.*
 
 #### Comparison with theory
