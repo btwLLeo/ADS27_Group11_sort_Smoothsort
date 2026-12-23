@@ -103,6 +103,7 @@ void trinkle(int* array, size_t root, int* orders, int i, SortMetrics &m){
 // adds the comparisons, swaps, time and the size of orders (extra memory) of this run to m
 void smoothsort(int* array, size_t n, SortMetrics &m){
     heritage::ScopedTimer timer(m.elapsed_us);
+    if(!array) return;
     int orders[64];
     int count = 0;
     m.peak_aux_bytes = std::max(m.peak_aux_bytes, sizeof(orders));
@@ -134,3 +135,23 @@ void smoothsort(int* array, size_t n){
     SortMetrics unused;
     smoothsort(array, n, unused);
 }
+
+SortBuffer::SortBuffer(size_t n) : data(new int[n]()), size(n) {}
+
+SortBuffer::SortBuffer(const SortBuffer &other) : data(new int[other.size]), size(other.size) {
+    std::copy(other.data, other.data + size, data);
+}
+
+// allocate and copy first, so a failed new leaves *this unchanged; self-assignment copies onto a fresh array
+SortBuffer &SortBuffer::operator=(const SortBuffer &other) {
+    int *fresh = new int[other.size];
+    std::copy(other.data, other.data + other.size, fresh);
+    delete[] data;
+    data = fresh;
+    size = other.size;
+    return *this;
+}
+
+SortBuffer::~SortBuffer() { delete[] data; }
+
+void sort(SortBuffer &buf, SortMetrics &m) { smoothsort(buf.data, buf.size, m); }
