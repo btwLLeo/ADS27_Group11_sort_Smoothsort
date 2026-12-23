@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.14)
 project(smoothsort)
 
-# GoogleTest requires at least C++17
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF) # -std=c++20, not -std=gnu++20
 
 include_directories(${CMAKE_SOURCE_DIR}/include)
 include(FetchContent)
@@ -14,6 +14,9 @@ FetchContent_Declare(
 # For Windows: Prevent overriding the parent project's compiler/linker settings
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
+
+# course flags; added after googletest so they apply to our targets only
+add_compile_options(-O2 -Wall -Wextra -Werror)
 
 enable_testing()
 include(GoogleTest)
