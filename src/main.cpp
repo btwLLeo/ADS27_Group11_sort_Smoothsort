@@ -27,6 +27,7 @@ void compare(const std::string &name, const std::vector<int> &input){
 }
 
 int main(){
+    srand(42); // fixed seed, as in the benchmark, so every run checks the same arrays
     for(int i = 0; i < 10000; ++i){
         int *a = new int[i], *b = new int[i], *c = new int[i];
         for(int j = 0; j < i; ++j) a[j] = b[j] = c[j] = rand() % 2000 - 1000;
