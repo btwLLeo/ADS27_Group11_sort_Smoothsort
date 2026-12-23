@@ -213,22 +213,24 @@ The benchmark model `benchmark.cpp` compares smoothsort against heapsort in plac
 
 Each (input, N) pair averages 5 repetitions of the sorting algorithm, recording comparisons, swaps, peak_aux_bytes (extra memory used in bytes, recorded as the maximum rather than the average), and elapsed_us (time required expressed in microseconds). Both algorithms sort a fresh copy of the same input array. 
 
+The results below were measured on an MSI Katana 15 B13VGK laptop (Intel Core i7-13620H, 16 GB RAM, of which 7.6 GB is visible to WSL2), running Ubuntu 24.04 under WSL2, built with GCC 13.3.0 and `-std=c++20 -O2 -Wall -Wextra -Werror`, without AddressSanitizer. Comparison and swap counts are deterministic; timings vary by up to about 20% between runs.
+
 #### Results
 Resulting data from the benchmark script (execution time has been converted from µs ($10^{-6} s$) to ms ($10^{-3} s$) for an easier visualization): 
 | Input | N | Smoothsort Time(ms) | Heapsort Time(ms) | Smoothsort Comparisons | Heapsort Comparisons | Smoothsort Swaps | Heapsort Swaps |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| random | 1,000 | 0.13 | 0.06 | 27.9 k | 16.9 k | 11.7 k | 9.1 k |
-| random | 1,024,000 | 179.13 | 145.17 | 62.36 M | 37.74 M | 26.68 M | 19.54 M |
-| sorted | 1,000 | 0.01 | 0.04 | 4.0 k | 17.6 k | 0.0 | 9.7 k |
-| sorted | 1,024,000 | 9.43 | 94.41 | 4.10 M | 38.65 M | 0.0 | 20.29 M |
-| reversed | 1,000 | 0.07 | 0.04 | 25.6 k | 16.0 k | 10.7 k | 8.3 k |
-| reversed | 1,024,000 | 77.74 | 96.43 | 47.13 M | 36.93 M | 19.52 M | 18.81 M |
+| random | 1,000 | 0.14 | 0.09 | 27.9 k | 16.9 k | 11.7 k | 9.1 k |
+| random | 1,024,000 | 195.07 | 144.18 | 62.36 M | 37.74 M | 26.68 M | 19.54 M |
+| sorted | 1,000 | 0.02 | 0.07 | 4.0 k | 17.6 k | 0.0 | 9.7 k |
+| sorted | 1,024,000 | 11.20 | 69.51 | 4.10 M | 38.65 M | 0.0 | 20.29 M |
+| reversed | 1,000 | 0.09 | 0.08 | 25.6 k | 16.0 k | 10.7 k | 8.3 k |
+| reversed | 1,024,000 | 83.45 | 75.00 | 47.13 M | 36.93 M | 19.52 M | 18.81 M |
 
 ![](results/plots.png)
 *Figure: Graphs comparing Smoothsort and Heapsort (referencing the results above), grouped by input type and property.*
 
 #### Comparison with theory
-On sorted inputs, the measurements confirm the adaptive $O(N)$ behavior: smoothsort performs zero swaps at every size and stays roughly 10× faster than heapsort in the largest sample of the already sorted sequence (9.43 ms vs. 94.41 ms). On random inputs, both follow $\Theta(N \log N)$ growth, but smoothsort does more work in operation counts (1.65× as many comparisons and 1.37× as many swaps at N = 1,024,000), narrowing its wall-clock gap from 2.22× at N = 1,000 to 1.23× at N = 1,024,000. On reversed inputs, smoothsort still executes more comparisons (1.28×) and swaps (1.04×) at N = 1,024,000, yet overtakes heapsort in elapsed time from N = 128,000 onward (77.74 ms vs. 96.43 ms at N = 1,024,000).
+On sorted inputs, the measurements confirm the adaptive $O(N)$ behavior: smoothsort performs zero swaps at every size and stays roughly 6× faster than heapsort in the largest sample of the already sorted sequence (11.20 ms vs. 69.51 ms). On random inputs, both follow $\Theta(N \log N)$ growth, but smoothsort does more work in operation counts (1.65× as many comparisons and 1.37× as many swaps at N = 1,024,000), narrowing its wall-clock gap from 1.49× at N = 1,000 to 1.35× at N = 1,024,000. On reversed inputs, smoothsort still executes more comparisons (1.28×) and swaps (1.04×) at N = 1,024,000, and is also slower in elapsed time at every N except 2,000 (83.45 ms vs. 75.00 ms at N = 1,024,000).
 
 ## Legacy
 Smoothsort's primary legacy is conceptual rather than widespread industrial adoption. Dijkstra demonstrated that an in-place, $O(N \log N)$ worst case comparison sort could also be adaptive, approaching $O(N)$ on a nearly sorted input sequence, without allocating extra arrays. In practice, however, its structural complexity and trade offs about memory access kept it out of most mainstream libraries.
@@ -249,7 +251,7 @@ Smoothsort is not stable, and stability is often more desirable than in-place in
 Modern systems that want strong performance on partially ordered data generally favor run based or merge adaptive algorithms (such as Timsort and its descendants like Powersort) or hybrid introsort style pipelines (partitioning + heapsort fallback + insertion sort on small/nearly-sorted partitions). These designs usually trade strict $O(1)$ auxiliary space for far better cache locality, simpler maintenance, and (often) stability.
 
 ## Conclusions
-Smoothsort remains one of Dijkstra's most distinctive algorithm designs, showing that an in-place, worst-case $O(N \log N)$ comparison sort can adapt to sorted input without auxiliary arrays. In our measurements against heapsort, that adaptivity is real on sorted data (0 swaps and roughly 10× lower time at N = 1,024,000), however random inputs expose higher comparison and swap constants and a slower start at small Ns. Combined with relevant arithmetic complexity and lack of stability, those trade-offs explain why smoothsort stayed a specialized reference point rather than becoming an industry standard for sorting mechanisms.
+Smoothsort remains one of Dijkstra's most distinctive algorithm designs, showing that an in-place, worst-case $O(N \log N)$ comparison sort can adapt to sorted input without auxiliary arrays. In our measurements against heapsort, that adaptivity is real on sorted data (0 swaps and roughly 6× lower time at N = 1,024,000), however random and reversed inputs expose higher comparison and swap constants, and on both heapsort is faster in wall-clock time. Combined with relevant arithmetic complexity and lack of stability, those trade-offs explain why smoothsort stayed a specialized reference point rather than becoming an industry standard for sorting mechanisms.
 
 
 ## Sources and references
