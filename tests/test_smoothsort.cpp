@@ -69,6 +69,11 @@ TEST(Smoothsort, NullWithZeroSize){
     EXPECT_EQ(a, nullptr);
 }
 
+TEST(Smoothsort, NullWithNonZeroSize){
+    // the null check must stop it before touching memory
+    smoothsort(nullptr, 10);
+}
+
 TEST(Smoothsort, SingleElement){ expectSorts({7}); }
 
 TEST(Smoothsort, TwoElements){
@@ -170,6 +175,13 @@ TEST(SmoothsortMetrics, EmptyCountsNothing){
     EXPECT_EQ(metrics.element_swaps, 0u);
 }
 
+TEST(SmoothsortMetrics, NullCountsNothing){
+    heritage::SortMetrics metrics;
+    smoothsort(nullptr, 10, metrics);
+    EXPECT_EQ(metrics.comparisons, 0u);
+    EXPECT_EQ(metrics.element_swaps, 0u);
+}
+
 TEST(SmoothsortMetrics, CountsWorkOnRandom){
     std::vector<int> v = randomVector(1000, -1000, 1000, 5);
     heritage::SortMetrics metrics;
@@ -192,6 +204,66 @@ TEST(SmoothsortMetrics, SortedInputIsLinear){
     smoothsort(v.data(), n, metrics);
     EXPECT_EQ(metrics.element_swaps, 0u);
     EXPECT_LE(metrics.comparisons, 4 * n);
+}
+
+// ---- SortBuffer / sort interface ----
+
+TEST(SortBuffer, SizeAndZeroInit){
+    SortBuffer buf(5);
+    EXPECT_EQ(buf.size, 5u);
+    EXPECT_EQ(buf.end() - buf.begin(), 5);
+    for(int x : buf) EXPECT_EQ(x, 0);
+}
+
+TEST(SortBuffer, EmptyBuffer){
+    SortBuffer buf(0);
+    EXPECT_EQ(buf.begin(), buf.end());
+    heritage::SortMetrics m;
+    sort(buf, m);
+    EXPECT_EQ(m.comparisons, 0u);
+}
+
+TEST(SortBuffer, SortsLikeStdSort){
+    std::vector<int> v = randomVector(1000, INT_MIN, INT_MAX, 6);
+    SortBuffer buf(v.size());
+    std::copy(v.begin(), v.end(), buf.begin());
+    heritage::SortMetrics m;
+    sort(buf, m);
+    std::sort(v.begin(), v.end());
+    EXPECT_TRUE(std::equal(buf.begin(), buf.end(), v.begin(), v.end()));
+    EXPECT_GT(m.comparisons, 0u);
+}
+
+// copies must own their own array: changing one leaves the other intact, and both free without a double free (checked under ASan)
+TEST(SortBuffer, CopyConstructorIsDeep){
+    SortBuffer a(3);
+    a.data[0] = 3; a.data[1] = 1; a.data[2] = 2;
+    SortBuffer b(a);
+    EXPECT_NE(a.data, b.data);
+    heritage::SortMetrics m;
+    sort(b, m);
+    EXPECT_EQ(a.data[0], 3);
+    EXPECT_EQ(b.data[0], 1);
+}
+
+TEST(SortBuffer, CopyAssignmentIsDeep){
+    SortBuffer a(4), b(2);
+    for(int i = 0; i < 4; ++i) a.data[i] = 4 - i;
+    b = a;
+    EXPECT_EQ(b.size, 4u);
+    EXPECT_NE(a.data, b.data);
+    b.data[0] = 99;
+    EXPECT_EQ(a.data[0], 4);
+}
+
+TEST(SortBuffer, SelfAssignmentKeepsData){
+    SortBuffer a(3);
+    a.data[0] = 7; a.data[1] = 8; a.data[2] = 9;
+    SortBuffer &alias = a;
+    a = alias;
+    EXPECT_EQ(a.size, 3u);
+    EXPECT_EQ(a.data[0], 7);
+    EXPECT_EQ(a.data[2], 9);
 }
 
 TEST(SmoothsortMetrics, BeatsHeapsortOnSortedInput){
