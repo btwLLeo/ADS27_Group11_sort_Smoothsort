@@ -8,6 +8,7 @@ Smoothsort was devised in 1981 by the Dutch computer scientist Edsger W. Dijkstr
 The primary source is: E. W. Dijkstra, "Smoothsort, an alternative for sorting in situ", Science of Computer Programming 1, 1982, pp. 223–233, communicated by M. Rem and received in October 1981. It circulated earlier as manuscript EWD796a, the way Dijkstra used to name private papers (EWD stands for his initials).
 
 The paper has four sections: Introduction, General outline of smoothsort, The presentation of smoothsort, and In retrospect. The algorithm is given in guarded-command notation, and several results are left to the reader as exercises. The final code deliberately avoids implementation-dependent optimizations.
+The paper has four sections: Introduction, General outline of smoothsort, The presentation of smoothsort, and In retrospect. The algorithm is given in guarded-command notation, and several results are left to the reader as exercises. The final code deliberately avoids implementation-dependent optimizations.
 
 During the entire presentation of the algorithm Dijkstra uses an approach he calls "program-projections", which consists of introducing definitions or variables in a restricted way, slowly expanding the projection subset to avoid overwhelming the reader. Although this method facilitates comprehension by avoiding bulk introductions of new concepts and restricting the presentation to one complication at a time, as the author admits it has the drawback of hiding the heuristics of the algorithm and presenting notions that do not make sense in isolation, but indeed facilitates the comprehension of the final outcome.
 
@@ -22,6 +23,7 @@ The key difference between the two implementations is the modality of pruning a 
 The general idea of smoothsort is to sort in place by managing a forest of ordered binary trees inside the starting array, without the need of pointers or extra memory.\
 The array m[0...N-1] is split by the variable q into prefix (m[0...q-1]) and suffix (m[q...N-1]). The prefix is the unsorted part of the sequence, although it is organized in a postorder traversal tree in which no son exceeds the value of the father (and so where the root is the maximum value), while the suffix is the already ordered part in its final position.
 
+The algorithm can be divided into two main phases:
 The algorithm can be divided into two main phases:
 - a construction phase, where q grows from 1 to N and one element at a time is added to the right of the prefix's forest;
 - an extraction phase, where at every step q is reduced by 1 and the rightmost element of the tree is removed and placed in its final place in the suffix. Removing the root makes the tree split into two subtrees, which are taken care of by ad hoc functions.
@@ -43,7 +45,9 @@ During the presentation of the algorithm, Dijkstra introduced one at a time rela
     i.e. 1, 1, 3, 5, 9, 15, 25, 41, … (LP₋₁ = −1);
 - **stretch**	\
     Block of LPₙ consecutive elements read as the postorder traversal of a binary tree: <seqₙ> = <seqₙ₋₁> <seqₙ₋₂> <root>. Its root is its last element;
+    Block of LPₙ consecutive elements read as the postorder traversal of a binary tree: <seqₙ> = <seqₙ₋₁> <seqₙ₋₂> <root>. Its root is its last element;
 - **standard concatenation**\
+	Split of the prefix into the longest stretch that fits, then recursively the remainder. It uses the minimum number of stretches;
 	Split of the prefix into the longest stretch that fits, then recursively the remainder. It uses the minimum number of stretches;
 - **(p, b, c)**\
 	Compact description of that split. b = LPₙ, c = LPₙ₋₁ (called "companion"), and p is a binary representation of the stretches present;
@@ -174,6 +178,7 @@ If b = 1, just drop the root and renormalise p. If b ≥ 3, the root's two sons 
 
 ### Implementation
 The proposed C++20 implementation follows the overall algorithm and choices above, while adapting calling conventions and metrics to the course guidelines (`SortMetrics` for comparisons, swaps, timing, and auxiliary space). Rather than Dijkstra's (p, b, c) bit-shifts, it tracks Leonardo tree orders in a fixed int orders[64] stack with a compile-time LEONARDO lookup table (since Leonardo's numbers grow exponentially 64 entries are enough to take care of any input size fitting in memory) and size_t indices, reporting sizeof(orders) (256 bytes) in peak_aux_bytes.
+The proposed C++20 implementation follows the overall algorithm and choices above, while adapting calling conventions and metrics to the course guidelines (`SortMetrics` for comparisons, swaps, timing, and auxiliary space). Rather than Dijkstra's (p, b, c) bit-shifts, it tracks Leonardo tree orders in a fixed int orders[64] stack with a compile-time LEONARDO lookup table (since Leonardo's numbers grow exponentially 64 entries are enough to take care of any input size fitting in memory) and size_t indices, reporting sizeof(orders) (256 bytes) in peak_aux_bytes.
 
 ## Evaluation
 ### Theoretical analysis
@@ -228,6 +233,7 @@ Resulting data from the benchmark script (execution time has been converted from
 
 ![](results/plots.png)
 *Figure: Graphs comparing Smoothsort and Heapsort (referencing the results above), grouped by input type and parameter analyzed.*
+*Figure: Graphs comparing Smoothsort and Heapsort (referencing the results above), grouped by input type and parameter analyzed.*
 
 #### Comparison with theory
 On sorted inputs, the measurements confirm the adaptive $O(N)$ behavior: smoothsort performs zero swaps at every size and stays roughly 6× faster than heapsort in the largest sample of the already sorted sequence (11.20 ms vs. 69.51 ms). On random inputs, both follow $\Theta(N \log N)$ growth, but smoothsort does more work in operation counts (1.65× as many comparisons and 1.37× as many swaps at N = 1,024,000), narrowing its wall-clock gap from 1.49× at N = 1,000 to 1.35× at N = 1,024,000. On reversed inputs, smoothsort still executes more comparisons (1.28×) and swaps (1.04×) at N = 1,024,000, and is also slower in elapsed time at every N except 2,000 (83.45 ms vs. 75.00 ms at N = 1,024,000).
@@ -237,11 +243,14 @@ Smoothsort's primary legacy is conceptual rather than widespread industrial adop
 
 ### Real case use
 The most prominent real world application of smoothsort is `qsort()` in musl libc, a minimalist C standard library widely used in embedded systems and container oriented distributions (such as Alpine Linux), which implements the algorithm using a comparison function to determine the order of elements. \
+The most prominent real world application of smoothsort is `qsort()` in musl libc, a minimalist C standard library widely used in embedded systems and container oriented distributions (such as Alpine Linux), which implements the algorithm using a comparison function to determine the order of elements. \
 It has been adopted for three main reasons:
 - guaranteed $O(N \log N)$ worst case time (unlike the classic Quicksort $O(N^2)$);
 - in-place execution without implicit heap allocations (unlike mergesort);
 - adaptation to sequence conditions, running close to $O(N)$ in best case scenarios.
+- adaptation to sequence conditions, running close to $O(N)$ in best case scenarios.
 
+### Why adoption remained limited
 ### Why adoption remained limited
 - **Constant factors and cache behavior:** \
 Like Heapsort, managing implicit trees via index arithmetic causes non sequential memory accesses, hurting spatial locality on modern CPUs. Combined with heavier branching and bookkeeping in TRINKLE and SEMITRINKLE, it often loses to cache friendly algorithms on random inputs.
@@ -260,3 +269,4 @@ Smoothsort remains one of Dijkstra's most distinctive algorithm designs, showing
 - Heapsort, Algorithm 232, Communications of the ACM Vol. 7 p. 347/348 - J.W.J. Williams - 1964
 - CWI, "E. W. Dijkstra: brilliant, colourful and opinionated", https://www.cwi.nl/en/about/history/e-w-dijkstra-brilliant-colourful-and-opinionated/
 - musl libc, C library containing function qsort(), https://musl.libc.org/
+
