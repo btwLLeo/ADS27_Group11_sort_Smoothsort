@@ -6,7 +6,7 @@ heapsort with correctness tests and benchmarks.
 Submission for the *Algorithmic Heritage* project, Algorithms and Data Structures,
 University of Trento, 2026-2027.
 
-- Group: 11. Repository: `ADS27_Group11_sort_Smoothsort`; GitHub contributors: `btwLLeo`, `tomm-06`.
+- Group 11: Tommaso Zucca and Rares Leonardo Postelnicu. Repository: `ADS27_Group11_sort_Smoothsort`; GitHub contributors: `btwLLeo`, `tomm-06`.
 - History, reconstruction (pseudocode, ambiguities), theoretical analysis, measured
   results and legacy are in **[REPORT.md](REPORT.md)**.
 
@@ -162,15 +162,13 @@ python3 benchmark/plot.py
 - **Runtime:** about 6 s on the test machine above.
 - **Reproducibility:** comparison and swap counts are deterministic. A fresh run gave the
   same counts as the committed CSVs; only the timings change.
-- **Machine used for the committed `results/`:** TODO (CPU, RAM, OS, compiler). The
-  reproduction above ran on an Intel Core i7-13620H, 8 GB RAM visible to WSL2, Ubuntu 24.04, GCC 13.3.0.
+- **Machine used for the committed `results/`:** MSI Katana 15 B13VGK laptop (Intel Core
+  i7-13620H, 16 GB RAM, of which 7.6 GB is visible to WSL2), Ubuntu 24.04 under WSL2, GCC 13.3.0.
 
 The results are discussed in [REPORT.md › Practical analysis](REPORT.md#practical-analysis).
 
 ## Known limitations
 
-- With the current `CMakeLists.txt` and the commands above, nothing is optimized (no `-O` flag),
-  benchmarks included, so timings from such a build are not representative (see Build).
 - Only arrays of `int` can be sorted; there is no generic or iterator interface. `heapsort` takes an `int`
   size, so it is limited to n ≤ `INT_MAX`.
 - Smoothsort is not stable.
