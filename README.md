@@ -179,6 +179,11 @@ The results are discussed in [REPORT.md › Practical analysis](REPORT.md#practi
   no warm-up and no variance reported.
 - The benchmark always writes into the source tree's `results/` folder, so running it overwrites the committed results.
 
+## Effort division
+
+- **Tommaso Zucca:** research and writing of [REPORT.md](REPORT.md).
+- **Rares Leonardo Postelnicu:** code, correctness tests, benchmarks and this README.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
